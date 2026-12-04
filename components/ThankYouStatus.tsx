@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { RECEIPT_KEY } from "./FlodeskForm";
+import { trackPendingConsultationLead } from "@/lib/meta-pixel";
 
 export default function ThankYouStatus() {
   const [accepted, setAccepted] = useState(false);
   useEffect(() => {
+    trackPendingConsultationLead();
     try {
       const timestamp = Number(sessionStorage.getItem(RECEIPT_KEY));
       const age = Date.now() - timestamp;

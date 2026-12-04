@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { normalizeWhatsAppNumber } from "@/lib/phone";
 import { SIGNUP_FIELDS } from "@/lib/flodesk-fields";
+import { recordConsultationSuccess } from "@/lib/meta-pixel";
 
 const FORM_ID = "6b0e984774f2caffdec88ecc";
 const CONTAINER_ID = "fd-form-6ae5c2b4753c3852487971f7";
@@ -146,6 +147,7 @@ export default function FlodeskForm() {
       // Validation failures, HTTP errors and captcha verification never redirect.
       if (submitted && !redirecting && root?.dataset.ffStage === "success") {
         redirecting = true;
+        recordConsultationSuccess();
         try { sessionStorage.setItem(RECEIPT_KEY, String(Date.now())); } catch { /* Storage is optional. */ }
         window.location.assign("/thank-you");
       }

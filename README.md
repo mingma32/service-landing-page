@@ -36,6 +36,14 @@ npm start
 - `components/`: reusable header, hero, problem, benefits, process, form and CTA components
 - `public/logo.png`: supplied company logo
 
+## Meta Pixel
+
+Pixel `1160211983285499` is loaded globally by `app/layout.tsx`, before hydration. Each document queues one PageView, including direct visits to `/thank-you`. The noscript image covers visits with JavaScript disabled.
+
+The consultation form records a pending Lead only after a submitted Flodesk form reaches its confirmed `success` stage. The Thank You page consumes that short-lived session marker once and queues Lead, so slow SDK loading survives the existing redirect. If session storage is unavailable, Lead is queued directly at confirmed success instead. Clicking Submit, validation failures, CAPTCHA challenges, HTTP errors, and opening or refreshing `/thank-you` without a pending confirmation do not trigger Lead. Document-level guards prevent repeated initialization, PageView, and Lead calls. Events target this Pixel specifically, and no form values are included. Browser tracking blockers can prevent delivery to Meta without affecting signup.
+
+Run `node scripts/test-meta-pixel.mjs` for tracking checks. To check delivery, use Meta Events Manager's Test Events with a browser that allows Meta tracking and submit using an email you control. Confirm one PageView per document and one Lead after Flodesk success.
+
 ## Flodesk signup
 
 The page now uses the official Flodesk embed for form `6ae5c2b4753c3852487971f7` and loads `https://assets.flodesk.com/universal.js` once. `components/FlodeskForm.tsx` initializes the exact form ID provided by the owner. No API key is needed or exposed. Signup requests are handled by Flodesk, including its CSRF, validation, CAPTCHA, double opt-in and assigned segments.
