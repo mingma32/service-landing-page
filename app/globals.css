@@ -70,3 +70,7 @@ header.header:after{content:'';position:absolute;bottom:0;left:calc(50% - 28px);
 .flodesk-card .fd-form-label span{color:inherit!important}
 
 .flodesk-pending-note{order:2;font:11px/1.6 Arial,sans-serif;color:#687986;margin:7px 0 0}
+
+.thank-you-video{margin:28px auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--navy)}
+.thank-you-video video{display:block;width:100%;height:auto;object-fit:contain}
+.thank-you-video video:focus-visible{outline:3px solid var(--aqua);outline-offset:-3px}

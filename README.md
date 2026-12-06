@@ -24,13 +24,13 @@ npm start
 2. Select the Next.js framework preset and the repository root as Root Directory.
 3. Use `npm install` and `npm run build`; leave Output Directory at its default.
 4. Set `NEXT_PUBLIC_SITE_URL` to your final production URL.
-5. Optionally set `NEXT_PUBLIC_VIMEO_ID` to the numeric ID from your real Vimeo URL. Autoplay is disabled.
+5. The Thank You page uses the local video at `public/videos/thank-you-message.mp4` with native controls and autoplay disabled.
 6. Deploy. Future pushes to main can trigger automatic deployments when enabled in Vercel.
 
 ## Included
 
 - `app/page.tsx`: landing page
-- `app/thank-you/page.tsx`: demo acknowledgement, video placeholder or Vimeo player, WhatsApp button
+- `app/thank-you/page.tsx`: demo acknowledgement, local thank-you video player, WhatsApp button
 - `app/layout.tsx`: SEO and Open Graph metadata
 - `app/globals.css`: responsive styles and Tailwind setup
 - `components/`: reusable header, hero, problem, benefits, process, form and CTA components
