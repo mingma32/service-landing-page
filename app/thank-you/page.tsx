@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import ThankYouStatus from '@/components/ThankYouStatus';
-import { Check, MessageCircle } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Thank You | Khumbu Nuru',
@@ -12,7 +12,7 @@ const whatsapp = 'https://wa.me/917987638713?text=' + encodeURIComponent("Hi, Iâ
 export default function ThankYou() {
   return <>
     <Header />
-    <main className="thank-you">
+    <main className="thank-you thank-you-refined">
       <div className="success-icon"><Check size={28} /></div>
       <span className="eyebrow">YOUR NEXT STEP</span>
       <h1>Youâ€™re one step closer<br />to <span>a clearer picture.</span></h1>
@@ -22,10 +22,7 @@ export default function ThankYou() {
           Your browser does not support embedded video. <a href="/videos/thank-you-message.mp4">Download the thank-you video</a>.
         </video>
       </div>
-      <p>Check your inbox for the next step.<br />You can also message us on WhatsApp to arrange your free 20-minute demo.</p>
-      <ThankYouStatus />
-      <a className="button whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={21} />Message Us on WhatsApp</a>
-      <p className="whatsapp-caption">Ask for your checklist. Arrange your demo.<br /></p>
+      <ThankYouStatus whatsapp={whatsapp} />
     </main>
     <footer>Khumbu Nuru I.T. Services</footer>
   </>;

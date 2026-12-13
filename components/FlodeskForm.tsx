@@ -136,7 +136,8 @@ export default function FlodeskForm() {
       if (button) {
         // Flodesk owns the request and disables this button while it is pending.
         // Also guard Enter/programmatic submits in the capture listener below.
-        const pending = button.disabled || form?.classList.contains("fd-has-captcha");
+        const verifying = form?.classList.contains("fd-has-captcha");
+        const pending = button.disabled || verifying;
         const caption = button.querySelector('[data-draw-element="editable"]') ?? button;
         const label = pending ? "Sending…" : BUTTON_LABEL;
         if (caption.textContent !== label) caption.textContent = label;
@@ -145,9 +146,10 @@ export default function FlodeskForm() {
           inFlight = true;
           setSubmissionStatus("Sending your details securely…");
           slowSubmission = window.setTimeout(() => {
-            if (!cancelled && inFlight) setSubmissionStatus("This is taking longer than expected. Please keep this page open and check your inbox before submitting again.");
+            if (!cancelled && inFlight && !form?.classList.contains("fd-has-captcha")) setSubmissionStatus("This is taking longer than expected. Please keep this page open and check your inbox before submitting again.");
           }, 35000);
         }
+        if (verifying) setSubmissionStatus("Complete the quick verification to finish.");
         if (!pending && inFlight) {
           inFlight = false;
           clearTimeout(slowSubmission);

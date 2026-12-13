@@ -74,3 +74,40 @@ header.header:after{content:'';position:absolute;bottom:0;left:calc(50% - 28px);
 .thank-you-video{margin:28px auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--navy)}
 .thank-you-video video{display:block;width:100%;height:auto;object-fit:contain}
 .thank-you-video video:focus-visible{outline:3px solid var(--aqua);outline-offset:-3px}
+
+/* A quieter, more personal finish to the consultation journey. */
+.thank-you-refined{max-width:930px;padding-bottom:64px}
+.thank-you-refined>.success-icon{border:1px solid #c3e8db;box-shadow:0 0 0 9px #eaf5ef80;margin-bottom:30px}
+.thank-you-refined .thank-you-video{max-width:760px;margin:34px auto 40px;border-radius:22px;box-shadow:0 14px 40px #062e510c}
+.next-step-card{max-width:760px;margin:0 auto;text-align:left;background:#fff;border:1px solid #e1e9e4;border-radius:26px;padding:38px;box-shadow:0 18px 60px #173b3707}
+.receipt-heading{display:flex;align-items:center;gap:10px;color:#397363;font-size:9px;font-weight:700;letter-spacing:.14em;line-height:1.6}
+.receipt-check{display:grid;place-items:center;flex-shrink:0;width:29px;height:29px;background:#e8f6ef;color:#207453;border-radius:50%}
+.next-step-card>h2{font-size:clamp(29px,4.2vw,41px);font-weight:700;line-height:1.16;letter-spacing:-.045em;margin:22px 0 14px;color:#103c43}
+.next-step-card>h2>span{color:#6b8179;font-weight:400}
+.receipt-intro{font-size:14px;line-height:1.8;color:#667970;max-width:460px}
+.next-step-options{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:29px}
+.inbox-step,.whatsapp-step{border-radius:17px;padding:24px;min-width:0}
+.inbox-step{background:#f6f7f2;border:1px solid #e7ebe2}
+.step-card-top{display:flex;align-items:center;gap:10px;margin-bottom:23px}
+.next-step-icon{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border-radius:13px;background:#fff;color:#367368}
+.step-count{font-size:8px;letter-spacing:.12em;font-weight:700;color:#738277}
+.next-step-options h3{font-size:20px;line-height:1.3;letter-spacing:-.025em;font-weight:700;margin:0 0 11px}
+.next-step-options p{font-size:12px;line-height:1.85;color:#64766b;margin:0}
+.inbox-hint{display:block;font-size:10px;line-height:1.7;color:#788477;margin-top:22px}
+.whatsapp-step{display:flex;flex-direction:column;background:linear-gradient(145deg,#124a47,#083a3b);color:#fff;box-shadow:0 8px 20px #123c3b12;transition:transform .2s,box-shadow .2s}
+.whatsapp-step:hover{transform:translateY(-3px);box-shadow:0 13px 25px #123c3b20}
+.whatsapp-step .next-step-icon{background:#ffffff12;color:#b5ead0}
+.whatsapp-step .step-count{color:#a5c8bb}
+.whatsapp-arrow{margin-left:auto;color:#b5d7cb}
+.whatsapp-step h3{color:#fff}
+.whatsapp-step p{color:#c0d4ca}
+.whatsapp-action{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #ffffff24;padding-top:17px;margin-top:22px;color:#cdf2d9;font-size:11px;font-weight:700;line-height:1.6}
+.receipt-footer{display:flex;align-items:center;justify-content:center;gap:8px;margin:23px 0 0;color:#75847a;font-size:10px;line-height:1.8;text-align:center}
+.receipt-footer svg{flex-shrink:0}
+
+/* Frame the provider's real verification control; keep its challenge intact. */
+.flodesk-mount .fd-has-captcha [data-ff-el="content"]>:not(.fd-form-captcha){display:none!important}
+.flodesk-mount .fd-has-captcha .fd-form-captcha{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:22px!important;min-height:260px!important;height:auto!important;width:100%!important;padding:32px 12px!important;border:1px solid #d9e8df!important;border-radius:18px!important;background:linear-gradient(155deg,#f5faf6,#edf5f2)!important}
+.flodesk-mount .fd-has-captcha .fd-form-captcha:before{content:"One last step";display:block;font:700 23px/1.25 Arial,sans-serif;letter-spacing:-.035em;color:#164c45}
+.flodesk-mount .fd-has-captcha .fd-form-captcha:after{content:"Complete the check above to send your details securely.";display:block;max-width:245px;text-align:center;font:400 12px/1.8 Arial,sans-serif;color:#657c70}
+@media(max-width:600px){.thank-you-refined{padding:39px 18px 42px}.thank-you-refined h1{font-size:36px}.thank-you-refined .thank-you-video{margin:27px auto 28px;border-radius:17px}.next-step-card{padding:25px 21px;border-radius:22px}.next-step-card>h2{font-size:32px;margin-top:20px}.receipt-heading{font-size:8px;letter-spacing:.1em}.receipt-intro{font-size:13px}.next-step-options{grid-template-columns:1fr;gap:13px;margin-top:24px}.inbox-step,.whatsapp-step{padding:23px}.step-card-top{margin-bottom:18px}.next-step-options h3{font-size:22px}.next-step-options p{font-size:13px}.receipt-footer{align-items:flex-start;text-align:left;font-size:10px}.receipt-footer svg{margin-top:2px}.flodesk-mount .fd-has-captcha .fd-form-captcha{padding-inline:4px!important}}
