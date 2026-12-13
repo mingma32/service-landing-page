@@ -46,18 +46,23 @@ Run `node scripts/test-meta-pixel.mjs` for tracking checks. To check delivery, u
 
 ## Flodesk signup
 
-The page now uses the official Flodesk embed for form `6ae5c2b4753c3852487971f7` and loads `https://assets.flodesk.com/universal.js` once. `components/FlodeskForm.tsx` initializes the exact form ID provided by the owner. No API key is needed or exposed. Signup requests are handled by Flodesk, including its CSRF, validation, CAPTCHA, double opt-in and assigned segments.
+The consultation form uses the owner-supplied inline embed for form `6b1e69efcaba4518ea96cb51`, with Flodesk's official `form:handle` module SDK. The checked-in embed is `lib/flodesk-embed.json`. Existing card styles, labels, placeholders, button text, desktop grid and mobile layout are retained.
 
-The existing site card and two-column desktop / single-column mobile layout style the native Flodesk controls. The embed always loads the form's currently published fields. All six fields are published. The first five are required; Anything You Want to Say is optional and accepts either a blank value or a written problem. Never hard-code Flodesk's obfuscated field names or CSRF values.
+| Website field | Flodesk name |
+| --- | --- |
+| Full Name | `firstName` |
+| Active Email | `email` |
+| WhatsApp Number | `fields.text` |
+| Business Name | `fields.whatYouDoYourBusiness` |
+| Website or Facebook URL | `fields.https` |
+| Anything You Want to Say | `fields.tellUsAboutYourBillingOrBookingChallenge` |
 
-The old simulated redirect and all demo notices have been removed. A same-origin `/thank-you` redirect is performed only when Flodesk's native root enters its server-confirmed success stage after submission. Failed validation, network errors and CAPTCHA challenges do not trigger the site's success redirect. A short-lived session marker (timestamp only, no personal data) determines whether the Thank You page can show a received confirmation. Direct visits show neutral email instructions.
+The message textarea mirrors written and empty values into the provider's named input. The supplied configuration requires the first five fields, including Website/Facebook URL; message is optional. To make URL optional, first remove its required setting in Flodesk and provide a fresh embed. The site does not bypass provider validation.
 
-The form's Flodesk settings currently control double opt-in. Keep the workflow published and set its trigger to the segment assigned to this form. Website code cannot publish or inspect account-level workflows, assign unsaved draft fields, or verify actual email delivery. Existing subscribers may not re-enter a workflow, depending on Flodesk's settings. Test with an email address you control, complete opt-in, then check the subscriber record, segment and workflow activity in Flodesk.
+Flodesk handles submission to `https://form.flodesk.com/forms/6b1e69efcaba4518ea96cb51/submit`, including its anti-spam checks and CAPTCHA. All six exact mappings and the endpoint are checked before submitting; missing fields fail closed. Native hidden controls are preserved. The SDK loads once and exposes a retry if loading fails. Pending requests and CAPTCHA block additional submissions.
 
-In Flodesk, use a Thank You redirect of `https://service-landing-page-17fi.vercel.app/thank-you` without the old `?demo=1` query. The site's success-stage observer also keeps successful visitors on their current site's Thank You page.
+The embed's local onSuccess setting is changed to message mode so the existing site observer is the only redirect owner. It saves the receipt and pending Meta Lead before navigating to `/thank-you`, which resolves to `https://service-landing-page-17fi.vercel.app/thank-you` on production. Failed validation, request errors, and CAPTCHA never trigger that redirect or a Lead. Existing Meta bootstrap, Pixel ID `1160211983285499`, PageView, and Thank You Lead deduplication remain in place. The embedded Flodesk tracking configuration has no second pixel.
 
-### Latest HTML and six-field layout
+No Flodesk API key or environment variable is used. Keep `NEXT_PUBLIC_SITE_URL=https://service-landing-page-17fi.vercel.app` in Vercel for existing SEO metadata; no DNS or domain update is needed. Remote Vercel settings require account access to inspect; this checkout has no Vercel project link or authenticated CLI.
 
-The owner's updated raw HTML correctly maps Full Name to firstName, Active Email to email, WhatsApp Number to fields.9779800000000, Business Name to fields.nameOfYourBusiness, and Website/Facebook URL to fields.httpsYourwebsite. The optional message maps to fields.hotelProblem. Its visible textarea mirrors both written and empty values into the actual native Flodesk input.
-
-`lib/flodesk-fields.ts` retains all six supplied field definitions. The live native embed remains authoritative for actual mappings and CSRF/anti-spam handling. If a published field is missing, its position is retained with a notice. A filled unmapped field blocks submission rather than losing the answer. Empty optional fields do not block mapped signups. The published message field is present and replaces the temporary control. The fallback is only used if a field is subsequently removed from the published Flodesk form.
+Run `node scripts/test-meta-pixel.mjs`, `node scripts/test-phone.mjs`, `npm run typecheck`, and `npm run build`. The jsdom checks exercise the real component against the supplied embed without creating subscribers. Real submission tests can create a subscriber and trigger configured emails. CAPTCHA must be completed by a person. Account-level subscriber values, segment/workflow activity, and email delivery should be confirmed in Flodesk after a successful live test.

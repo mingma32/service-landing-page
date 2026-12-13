@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { normalizeWhatsAppNumber } from "@/lib/phone";
-import { SIGNUP_FIELDS } from "@/lib/flodesk-fields";
+import { FLODESK_FORM_ID, FLODESK_FORM_ENDPOINT, identifySignupField, SIGNUP_FIELDS } from "@/lib/flodesk-fields";
+import formHtml from "@/lib/flodesk-embed.json";
 import { recordConsultationSuccess } from "@/lib/meta-pixel";
 
-const FORM_ID = "6b0e984774f2caffdec88ecc";
-const CONTAINER_ID = "fd-form-6ae5c2b4753c3852487971f7";
-const SDK_URL = "https://assets.flodesk.com/universal.js";
+const FORM_ID = FLODESK_FORM_ID;
+const CONTAINER_ID = `fd-form-${FORM_ID}`;
+const SDK_URL = "https://assets.flodesk.com/universal.mjs";
+const BUTTON_LABEL = "Get Free Consultation";
 export const RECEIPT_KEY = "khumbu-flodesk-confirmed-at";
 
 type FlodeskFunction = ((command: string, options: Record<string, unknown>) => void) & { q?: unknown[][] };
@@ -25,7 +27,10 @@ function loadSdk(): Promise<void> {
     }
     window.FlodeskObject = "fd";
     const script = document.createElement("script");
-    script.src = SDK_URL;
+    // Match the official embed's module loader and cache version. A cached
+    // bootstrap can otherwise reference old form-handler chunks.
+    script.type = "module";
+    script.src = `${SDK_URL}?v=${Math.floor(Date.now() / (120 * 1000)) * 60}`;
     script.async = true;
     script.dataset.flodeskSdk = "true";
     script.onload = () => resolve();
@@ -43,19 +48,16 @@ function styleFields(container: HTMLElement) {
     const input = group.querySelector<HTMLInputElement>("input:not([type=hidden])");
     const label = group.querySelector<HTMLLabelElement>("label");
     if (!input || !label) return;
-    const text = label.innerText.toLowerCase().replace(/[^a-z]/g, "");
-    let field = "";
-    if (text.includes("email")) field = "email";
-    else if (text.includes("whatsapp") || text.includes("phone")) field = "phone";
-    else if (text.includes("business")) field = "business";
-    else if (text.includes("website") || text.includes("facebook") || text.includes("url")) field = "url";
-    else if (text.includes("say") || text.includes("message")) field = "message";
-    else if (text.includes("name")) field = "name";
+    const field = SIGNUP_FIELDS.find(item => item.sourceName === input.name)?.key ?? identifySignupField(label.innerText);
     if (!field) return;
     group.dataset.lodgeField = field;
+    // Let the existing site grid size the visible controls. The new provider
+    // template's field class otherwise caps each grid cell at half its width.
+    group.classList.remove(`ff-${FORM_ID}__field`);
     const definition = SIGNUP_FIELDS.find(item => item.key === field);
     if (definition) label.textContent = definition.label;
-    input.required = field !== "message";
+    // Preserve provider constraints: the supplied form currently requires URL.
+    input.required = input.required || (definition?.required ?? false);
     group.dataset.lodgeRequired = String(input.required);
     const placeholders: Record<string, string> = { name: "Your full name", email: "you@example.com", phone: "+977 98XXXXXXXX", business: "Your lodge or hotel name", url: "https://", message: "Tell us about your billing or booking challenges…" };
     input.placeholder = placeholders[field];
@@ -85,43 +87,18 @@ function styleFields(container: HTMLElement) {
   });
 }
 
-// Retain every field from the supplied HTML without inventing backend mappings.
-// Native published fields take precedence and automatically replace these on reload.
-function restoreMissingFields(container: HTMLElement) {
-  const fields = container.querySelector<HTMLElement>('[data-ff-el="fields"]');
-  if (!fields) return;
-  SIGNUP_FIELDS.forEach(definition => {
-    if (fields.querySelector(`[data-lodge-field="${definition.key}"]`)) return;
-    const group = document.createElement("div");
-    group.className = "fd-form-group";
-    group.dataset.flodeskPending = "true";
-    const input = document.createElement("input");
-    input.id = `${CONTAINER_ID}-pending-${definition.key}`;
-    input.className = "fd-form-control";
-    input.required = definition.required;
-    input.type = "text";
-    input.maxLength = 255;
-    // No name: Flodesk must never receive an unfinished or invented mapping.
-    const label = document.createElement("label");
-    label.className = "fd-form-label";
-    label.htmlFor = input.id;
-    label.textContent = definition.label;
-    group.append(input, label);
-    const note = document.createElement("p");
-    note.className = "flodesk-pending-note";
-    note.textContent = definition.required
-      ? "This field is temporarily unavailable. Please try again later."
-      : "Please leave this optional field blank for now. You can send your message on WhatsApp on the next page.";
-    group.appendChild(note);
-    fields.appendChild(group);
-  });
-  styleFields(container);
+function hasCompleteForm(container: HTMLElement) {
+  const form = container.querySelector<HTMLFormElement>('[data-ff-el="form"]');
+  return form?.action === FLODESK_FORM_ENDPOINT && SIGNUP_FIELDS.every(field =>
+    container.querySelector<HTMLInputElement>(`[data-lodge-field="${field.key}"] input`)?.name === field.sourceName
+  );
 }
 
 export default function FlodeskForm() {
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
+  const [submissionStatus, setSubmissionStatus] = useState("");
 
   useEffect(() => {
     const element = container.current;
@@ -129,19 +106,55 @@ export default function FlodeskForm() {
     let cancelled = false;
     let submitted = false;
     let redirecting = false;
+    let inFlight = false;
+    let slowSubmission: number | undefined;
     setState("loading");
-    element.replaceChildren();
+    setSubmissionStatus("");
+    // Owner-supplied embed, with its success redirect delegated to the observer
+    // below so the tracking receipt is saved before navigation.
+    element.innerHTML = formHtml;
+    styleFields(element);
     element.removeAttribute(`data-ff-${FORM_ID}-rendered`);
-    const timeout = window.setTimeout(() => { if (!cancelled) setState("error"); }, 25000);
+    const timeout = window.setTimeout(() => { if (!cancelled) setState("error"); }, 60000);
 
     const observer = new MutationObserver(() => {
       if (cancelled) return;
       styleFields(element);
-      restoreMissingFields(element);
       const root = element.querySelector<HTMLElement>('[data-ff-el="root"]');
-      if (root && element.querySelector('[data-ff-el="form"]')) {
+      const form = element.querySelector<HTMLFormElement>('[data-ff-el="form"]');
+      const button = element.querySelector<HTMLButtonElement>('[data-ff-el="submit"]');
+      const initialized = root?.dataset.ffHandleStatus === "initialized";
+      const complete = hasCompleteForm(element);
+      if (initialized && complete) {
         clearTimeout(timeout);
         setState("ready");
+      }
+      if (initialized && !complete) {
+        clearTimeout(timeout);
+        setState("error");
+      }
+      if (button) {
+        // Flodesk owns the request and disables this button while it is pending.
+        // Also guard Enter/programmatic submits in the capture listener below.
+        const pending = button.disabled || form?.classList.contains("fd-has-captcha");
+        const caption = button.querySelector('[data-draw-element="editable"]') ?? button;
+        const label = pending ? "Sending…" : BUTTON_LABEL;
+        if (caption.textContent !== label) caption.textContent = label;
+        if (form?.getAttribute("aria-busy") !== String(Boolean(pending))) form?.setAttribute("aria-busy", String(Boolean(pending)));
+        if (pending && !inFlight) {
+          inFlight = true;
+          setSubmissionStatus("Sending your details securely…");
+          slowSubmission = window.setTimeout(() => {
+            if (!cancelled && inFlight) setSubmissionStatus("This is taking longer than expected. Please keep this page open and check your inbox before submitting again.");
+          }, 35000);
+        }
+        if (!pending && inFlight) {
+          inFlight = false;
+          clearTimeout(slowSubmission);
+          if (root?.dataset.ffStage !== "success") {
+            setSubmissionStatus("Your submission could not be confirmed. Review any field errors, check your connection, and try again.");
+          }
+        }
       }
       // This stage is set by Flodesk only after its server accepts the signup.
       // Validation failures, HTTP errors and captcha verification never redirect.
@@ -152,11 +165,24 @@ export default function FlodeskForm() {
         window.location.assign("/thank-you");
       }
     });
-    observer.observe(element, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-ff-stage"] });
+    observer.observe(element, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-ff-stage", "data-ff-handle-status", "disabled", "class"] });
 
     const validate = (event: Event) => {
       const form = event.target;
       if (!(form instanceof HTMLFormElement)) return;
+      const root = element.querySelector<HTMLElement>('[data-ff-el="root"]');
+      if (redirecting || inFlight || form.querySelector<HTMLButtonElement>('[data-ff-el="submit"]')?.disabled || form.classList.contains("fd-has-captcha")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      if (root?.dataset.ffHandleStatus !== "initialized" || !hasCompleteForm(element)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        setState("error");
+        return;
+      }
+      setSubmissionStatus("");
       const visible = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-lodge-field] input:not([type=hidden]), [data-lodge-field] textarea"));
       let firstInvalid: HTMLElement | undefined;
       visible.forEach(input => {
@@ -165,8 +191,7 @@ export default function FlodeskForm() {
         input.removeAttribute("aria-describedby");
         input.setAttribute("aria-invalid", "false");
         let message = "";
-        if (group.dataset.flodeskPending === "true" && (input.required || input.value.trim())) message = input.required ? "This field is not available yet. Please try again later." : "This optional message cannot be saved yet. Please leave it blank and contact us on WhatsApp.";
-        else if (input.required && !input.value.trim()) message = "Please complete this field.";
+        if (input.required && !input.value.trim()) message = "Please complete this field.";
         else if (group.dataset.lodgeField === "phone") {
           const normalized = normalizeWhatsAppNumber(input.value);
           if (!normalized) message = "Enter a phone number with 7–15 digits, for example +977 9846701009.";
@@ -201,9 +226,9 @@ export default function FlodeskForm() {
 
     loadSdk().then(() => {
       if (cancelled) return;
-      window.fd?.("form", {
+      window.fd?.("form:handle", {
         formId: FORM_ID,
-        containerEl: `#${CONTAINER_ID}`,
+        rootEl: `#${CONTAINER_ID} .ff-${FORM_ID}`,
         callback: (error?: unknown) => { if (error && !cancelled) setState("error"); },
       });
     }).catch(() => { if (!cancelled) setState("error"); });
@@ -211,6 +236,7 @@ export default function FlodeskForm() {
     return () => {
       cancelled = true;
       clearTimeout(timeout);
+      clearTimeout(slowSubmission);
       observer.disconnect();
       element.removeEventListener("submit", validate, true);
     };
@@ -220,6 +246,7 @@ export default function FlodeskForm() {
     {state === "loading" && <p className="flodesk-loading" role="status">Loading the secure signup form…</p>}
     {state === "error" && <div className="flodesk-load-error" role="alert"><p>The signup form couldn’t load. Please check your connection and try again.</p><button type="button" className="text-link" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
     <div id={CONTAINER_ID} ref={container} className="flodesk-mount" aria-label="Free checklist and demo signup" />
+    {submissionStatus && <p className="flodesk-loading" role="status" aria-live="polite">{submissionStatus}</p>}
     <noscript><p>Please enable JavaScript to use this signup form.</p></noscript>
   </>;
 }

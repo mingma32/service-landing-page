@@ -1,6 +1,6 @@
 // Field definitions from the owner-supplied Flodesk HTML.
 // Public form names are not credentials. Never invent a missing data-field key.
-export const FLODESK_FORM_ID = "6b0e984774f2caffdec88ecc";
+export const FLODESK_FORM_ID = "6b1e69efcaba4518ea96cb51";
 export const FLODESK_FORM_ENDPOINT = `https://form.flodesk.com/forms/${FLODESK_FORM_ID}/submit`;
 
 export const SIGNUP_FIELDS = [
@@ -8,7 +8,7 @@ export const SIGNUP_FIELDS = [
     "key": "name",
     "label": "Full Name",
     "required": true,
-    "sourceName": "fields.name"
+    "sourceName": "firstName"
   },
   {
     "key": "email",
@@ -20,25 +20,25 @@ export const SIGNUP_FIELDS = [
     "key": "phone",
     "label": "WhatsApp Number",
     "required": true,
-    "sourceName": "fields.whatsappNumber"
+    "sourceName": "fields.text"
   },
   {
     "key": "business",
     "label": "Business Name",
     "required": true,
-    "sourceName": "fields.yourLodgeOrHotelName"
+    "sourceName": "fields.whatYouDoYourBusiness"
   },
   {
     "key": "url",
     "label": "Website or Facebook URL",
     "required": true,
-    "sourceName": "fields.websiteUrlFbUrl"
+    "sourceName": "fields.https"
   },
   {
     "key": "message",
     "label": "Anything You Want to Say",
     "required": false,
-    "sourceName": "fields.tellSomethingsAboutYourBusinessOrProblem"
+    "sourceName": "fields.tellUsAboutYourBillingOrBookingChallenge"
   }
 ] as const;
 
