@@ -38,7 +38,7 @@ npm start
 
 ## Meta Pixel
 
-Pixel `1160211983285499` is loaded globally by `app/layout.tsx`, before hydration. Each document queues one PageView, including direct visits to `/thank-you`. The noscript image covers visits with JavaScript disabled.
+Pixel `1185353010623357` is loaded globally by `app/layout.tsx`, before hydration. Each document queues one PageView, including direct visits to `/thank-you`. The noscript image covers visits with JavaScript disabled.
 
 The consultation form records a pending Lead only after a submitted Flodesk form reaches its confirmed `success` stage. The Thank You page consumes that short-lived session marker once and queues Lead, so slow SDK loading survives the existing redirect. If session storage is unavailable, Lead is queued directly at confirmed success instead. Clicking Submit, validation failures, CAPTCHA challenges, HTTP errors, and opening or refreshing `/thank-you` without a pending confirmation do not trigger Lead. Document-level guards prevent repeated initialization, PageView, and Lead calls. Events target this Pixel specifically, and no form values are included. Browser tracking blockers can prevent delivery to Meta without affecting signup.
 
@@ -61,7 +61,7 @@ The message textarea mirrors written and empty values into the provider's named 
 
 Flodesk handles submission to `https://form.flodesk.com/forms/6b1e69efcaba4518ea96cb51/submit`, including its anti-spam checks and CAPTCHA. All six exact mappings and the endpoint are checked before submitting; missing fields fail closed. Native hidden controls are preserved. The SDK loads once and exposes a retry if loading fails. Pending requests and CAPTCHA block additional submissions.
 
-The embed's local onSuccess setting is changed to message mode so the existing site observer is the only redirect owner. It saves the receipt and pending Meta Lead before navigating to `/thank-you`, which resolves to `https://service-landing-page-17fi.vercel.app/thank-you` on production. Failed validation, request errors, and CAPTCHA never trigger that redirect or a Lead. Existing Meta bootstrap, Pixel ID `1160211983285499`, PageView, and Thank You Lead deduplication remain in place. The embedded Flodesk tracking configuration has no second pixel.
+The embed's local onSuccess setting is changed to message mode so the existing site observer is the only redirect owner. It saves the receipt and pending Meta Lead before navigating to `/thank-you`, which resolves to `https://service-landing-page-17fi.vercel.app/thank-you` on production. Failed validation, request errors, and CAPTCHA never trigger that redirect or a Lead. Existing Meta bootstrap, Pixel ID `1185353010623357`, PageView, and Thank You Lead deduplication remain in place. The embedded Flodesk tracking configuration has no second pixel.
 
 No Flodesk API key or environment variable is used. Keep `NEXT_PUBLIC_SITE_URL=https://service-landing-page-17fi.vercel.app` in Vercel for existing SEO metadata; no DNS or domain update is needed. Remote Vercel settings require account access to inspect; this checkout has no Vercel project link or authenticated CLI.
 

@@ -1,4 +1,4 @@
-export const META_PIXEL_ID = "1160211983285499";
+export const META_PIXEL_ID = "1185353010623357";
 const PENDING_LEAD_KEY = "easy-hotel-meta-pending-lead";
 
 // Runs before hydration on every document. The guard also protects against
